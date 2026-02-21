@@ -1,0 +1,93 @@
+1. Introduction
+   The Face Recognizing Attendance System 
+   is an automated attendance management 
+   system that uses face recognition technology 
+   to identify and mark the attendance of 
+   students or employees. 
+   Traditional attendance methods such as 
+   manual registers and ID cards are 
+   time-consuming and can be manipulated. 
+   This system provides a secure, fast, 
+   and efficient way to record attendance 
+   using a camera and image processing techniques.
+
+2.Components Required
+  i)Hardware Requirements
+    Computer or Laptop
+    Webcam / Built-in Camera
+
+ii)Software Requirements
+    Python
+    OpenCV library
+    NumPy
+    Face Recognition library
+    Visual Studio Code / PyCharm
+   Operating System: Windows / Linux / Mac
+
+3. codings
+import cv2
+import face_recognition
+from datetime import datetime
+
+# Load student image
+student_image = face_recognition.load_image_file("student.jpg")
+student_encoding = face_recognition.face_encodings(student_image)[0]
+
+student_name = "Student"
+
+# Start camera
+video_capture = cv2.VideoCapture(0)
+
+print("Camera started...")
+
+while True:
+    ret, frame = video_capture.read()
+
+    # Find faces in camera
+    face_locations = face_recognition.face_locations(frame)
+    face_encodings = face_recognition.face_encodings(frame, face_locations)
+
+    for face_encoding, face_location in zip(face_encodings, face_locations):
+
+        # Compare faces
+        match = face_recognition.compare_faces([student_encoding], face_encoding)
+
+        if match[0]:
+            name = student_name
+
+            # Mark attendance
+            now = datetime.now()
+            time = now.strftime("%H:%M:%S")
+
+            file = open("attendance.txt", "a")
+            file.write(name + " " + time + "\n")
+            file.close()
+
+            # Show name on screen
+            top, right, bottom, left = face_location
+            cv2.rectangle(frame, (left, top), (right, bottom), (0,255,0), 2)
+            cv2.putText(frame, name, (left, top-10),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0,255,0), 2)
+
+    cv2.imshow("Attendance System", frame)
+
+    # Press ENTER to stop
+    if cv2.waitKey(1) == 13:
+        break
+
+video_capture.release()
+cv2.destroyAllWindows()
+
+4.Applications
+  Educational institutions
+  Offices and companies
+  Employee attendance systems
+  Security systems
+
+5.Advantages
+  Fully automatic system
+  Saves time
+  Prevents fake attendance
+  High accuracy
+  Easy to use
+  Secure system
